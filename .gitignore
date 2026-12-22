@@ -1,0 +1,21 @@
+# build output
+build/
+dist/
+installer/
+*.spec
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Squash work files and test archives
+*.sq
+*.sqindex
+*.sqpart
+*.zip
+*.rar
+
+# Windows
+Thumbs.db
+desktop.ini

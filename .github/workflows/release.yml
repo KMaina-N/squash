@@ -1,0 +1,30 @@
+name: Build installer
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pywebview rarfile pyinstaller
+      - run: python -m PyInstaller --noconfirm --noconsole --onedir --name Squash --icon squash.ico squash_app.pyw
+      - name: Make the installer
+        shell: pwsh
+        run: |
+          function Find-Iscc { Get-Item "$env:ProgramFiles*\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 }
+          if (-not (Find-Iscc)) { choco install innosetup -y --no-progress }
+          & (Find-Iscc).FullName installer.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: installer/SquashSetup.exe
+          fail_on_unmatched_files: true
