@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install pywebview rarfile pyinstaller
-      - run: python -m PyInstaller --noconfirm --noconsole --onedir --name Squash --icon squash.ico squash_app.pyw
+      - run: python -m PyInstaller --noconfirm --noconsole --onedir --name Squash --icon squash.ico --splash splash.png squash_app.pyw
       - name: Make the installer
         shell: pwsh
         run: |
@@ -28,3 +28,22 @@ jobs:
         with:
           files: installer/SquashSetup.exe
           fail_on_unmatched_files: true
+      - name: Make the Microsoft Store package
+        shell: pwsh
+        run: |
+          if (Select-String -Path msix/AppxManifest.xml -Pattern 'PASTE_' -Quiet) {
+            Write-Host "::warning::Store package skipped: fill in msix/AppxManifest.xml first."
+            exit 0
+          }
+          Copy-Item dist/Squash msix_root -Recurse
+          Copy-Item msix/Assets msix_root/Assets -Recurse
+          [xml]$m = Get-Content msix/AppxManifest.xml -Encoding UTF8
+          $m.Package.Identity.Version = "$($env:GITHUB_REF_NAME.TrimStart('v')).0"
+          $m.Save("$PWD/msix_root/AppxManifest.xml")
+          $pack = Get-Item "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          & $pack.FullName pack /d msix_root /p installer/Squash.msix /o
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Attach the Store package
+        uses: softprops/action-gh-release@v3
+        with:
+          files: installer/Squash.msix

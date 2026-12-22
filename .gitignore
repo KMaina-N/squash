@@ -19,3 +19,4 @@ __pycache__/
 # Windows
 Thumbs.db
 desktop.ini
+msix_root/

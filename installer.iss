@@ -2,7 +2,7 @@
 ;
 ; Put this file in the same folder as squash_app.pyw and squash.ico, then:
 ;   1. py -m pip install pywebview rarfile pyinstaller
-;   2. py -m PyInstaller --noconfirm --noconsole --onedir --name Squash --icon squash.ico squash_app.pyw
+;   2. py -m PyInstaller --noconfirm --noconsole --onedir --name Squash --icon squash.ico --splash splash.png squash_app.pyw
 ;   3. Open this file in Inno Setup and press Ctrl+F9.
 ; The installer appears as installer\SquashSetup.exe
 
@@ -10,6 +10,7 @@
 AppId={{7C1E5B52-3E0A-4F6B-9C55-2B7D9A4E8F13}
 AppName=Squash
 AppVersion=1.0.0
+AppPublisher=Kelvin Maina
 DefaultDirName={autopf}\Squash
 DisableProgramGroupPage=yes
 ; installs for the current user, so no administrator prompt
